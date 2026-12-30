@@ -15,4 +15,4 @@ models:
     SILVER:
       +materialized: table
     GOLD:
-      +materialized: table
+      +materialized: view

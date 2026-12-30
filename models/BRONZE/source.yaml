@@ -1,16 +1,14 @@
 version: 2
 
 sources:
+  # 1. BRONZE: Raw Snowpipe tables (read by models/SILVER/*.sql)
   - name: bronze
     description: "Raw sales & customer tables ingested from S3 via Snowpipe"
-    database: SALES_DB_DEV
     schema: BRONZE
-
     config:
       freshness:
         warn_after: {count: 24, period: hour}
         error_after: {count: 48, period: hour}
-
     tables:
       - name: CUSTOMERS_IND_RAW
         description: "Raw India customer records from customers_ind.csv"
@@ -65,3 +63,90 @@ sources:
           - name: CUSTOMER_ID
             data_tests:
               - not_null
+
+  # 2A. SILVER (uppercase) — matches source('SILVER', 'silver_customer') in dim_customers.sql
+  - name: SILVER
+    description: "Cleaned Silver customer table consumed by dim_customers"
+    schema: SILVER
+    tables:
+      - name: silver_customer
+        identifier: SILVER_CUSTOMER
+        columns:
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+  # 2B. silver (lowercase) — matches source('silver', 'SILVER_ORDER_*') in dim_date, dim_product_category, fact_orders
+  - name: silver
+    description: "Cleaned Silver order tables consumed by Gold views"
+    schema: SILVER
+    tables:
+      - name: SILVER_ORDER_IND
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: SILVER_ORDER_NA
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+models:
+  - name: silver_customer
+    columns:
+      - name: CUSTOMER_ID
+        data_tests:
+          - not_null
+          - unique
+
+  - name: silver_order_ind
+    columns:
+      - name: ORDER_ID
+        data_tests:
+          - not_null
+
+  - name: silver_order_na
+    columns:
+      - name: ORDER_ID
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    columns:
+      - name: CUSTOMER_KEY
+        data_tests:
+          - not_null
+          - unique
+      - name: CUSTOMER_ID
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_date
+    columns:
+      - name: DATE_KEY
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_product_category
+    columns:
+      - name: PRODUCT_CATEGORY_KEY
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fact_orders
+    columns:
+      - name: ORDER_KEY
+        data_tests:
+          - not_null
+          - unique
