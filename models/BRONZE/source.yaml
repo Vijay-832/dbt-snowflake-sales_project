@@ -1,0 +1,67 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: "Raw sales & customer tables ingested from S3 via Snowpipe"
+    database: SALES_DB_DEV
+    schema: BRONZE
+
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+
+    tables:
+      - name: CUSTOMERS_IND_RAW
+        description: "Raw India customer records from customers_ind.csv"
+        columns:
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: CUSTOMERS_NA_RAW
+        description: "Raw North America (USA) customer records from customers_na.csv"
+        columns:
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: ORDERS_IND_11112016_RAW
+        description: "Raw India orders batch 11112016"
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: ORDERS_IND_12112026_RAW
+        description: "Raw India orders batch 12112026"
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: ORDERS_NA_11112026_RAW
+        description: "Raw North America orders batch 11112026"
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
+
+      - name: ORDERS_NA_12112026_RAW
+        description: "Raw North America orders batch 12112026"
+        columns:
+          - name: ORDER_ID
+            data_tests:
+              - not_null
+          - name: CUSTOMER_ID
+            data_tests:
+              - not_null
